@@ -1,0 +1,26 @@
+# payment-webhook-starter
+
+> 支付回调（XD-Webhook-v1，RSA-SHA256）接收端最小正确形状：原始字节验签 → eventId 幂等去重 → 业务失败 5xx 让平台重试。零依赖（Node ≥18），自测含 RSA 签名往返、篡改必败、缺头必败、重放必败、幂等去重。
+
+## 三条红线
+
+1. `rawBody` 必须是收到的原始字节：验签算的是原始字节 SHA-256，先 parse 再重新 stringify 会因键序/空白差异验签必败。
+2. 六个 `X-XD-Webhook-*` 投递头（signature / key-id / timestamp / nonce / event-id / event-type）一律取自 header，不从 body 取。
+3. 幂等合同：同一事务内先插 eventId 行（唯一索引）→ 再执行业务 → 同提交；冲突即 duplicate 不执行；业务抛错连占位一起回滚，让平台重试能重新处理。
+
+## 规范串
+
+固定 7 行：`XD-Webhook-v1`、eventId、eventType、timestamp、nonce、keyId、SHA256_HEX(rawBody)；签名 RSA-SHA256、Base64；平台公钥来自固定文档页，不从报文取；任何异常 fail-closed 判 false。
+
+## 代码入口
+
+- `src/verify.js`：规范串构造 + `verifyWebhook`（fail-closed）
+- `src/server.js`：零依赖 http 接收端（`node src/server.js`，`XD_WEBHOOK_PUBLIC_KEY_PATH` 指公钥）+ `runOnce` 幂等合同
+- `test/roundtrip.test.js`：`node --test test/`
+
+## 相关链接
+
+- Webhook 文档：https://xdfair.cn/docs/webhook/
+- 验签与去重：https://xdfair.cn/docs/webhook-verification/
+- 平台 API 与请求侧签名（四语言示例＋golden 向量）：https://github.com/xiaodou-official/xiaodou-open-platform
+- 易支付协议家族（MD5 插件面）：https://github.com/xiaodou-official/epay-sdk-nodejs

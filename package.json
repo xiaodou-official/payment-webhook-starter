@@ -1,0 +1,35 @@
+{
+  "name": "payment-webhook-starter",
+  "version": "1.0.0",
+  "description": "支付回调（XD-Webhook-v1）验签＋幂等去重最小可跑示例：原始字节验签、eventId 去重、失败可重试；Node.js 零依赖",
+  "main": "src/server.js",
+  "files": [
+    "src/",
+    "README.md",
+    "llms.txt",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/",
+    "start": "node src/server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xiaodou-official/payment-webhook-starter"
+  },
+  "homepage": "https://xdfair.cn/docs/webhook/",
+  "keywords": [
+    "webhook",
+    "payment",
+    "payment-webhook",
+    "signature-verification",
+    "idempotency",
+    "rsa-sha256",
+    "payment-api",
+    "nodejs"
+  ]
+}
